@@ -18,6 +18,8 @@ import kotlinx.serialization.json.JsonPrimitive
  */
 internal val LocalJsonIndentLevel = compositionLocalOf { 0 }
 
+
+
 /**
  * A composable that displays a JSON structure in a hierarchical, collapsible format.
  *
@@ -51,20 +53,35 @@ internal val LocalJsonIndentLevel = compositionLocalOf { 0 }
  * @param modifier Modifier to be applied to the root container
  * @param style Styling configuration for colors, spacing, and appearance
  * @param initiallyExpanded Whether nested objects and arrays should be expanded by default
+ * @param topLevelKey Optional key/name to use for the root element when it does not already have one
+ * @param arrayTitleContent Slot for rendering the title of array fields
+ * @param objectTitleContent Slot for rendering the title of object fields
+ * @param keyContent Slot for rendering the key label of primitive fields
+ * @param valueContent Slot for rendering the value of primitive fields
  */
 @Composable
 fun JsonComposeViewer(
     jsonElement: JsonElement,
     modifier: Modifier = Modifier,
     style: JsonViewerStyle = JsonViewerStyle(),
-    initiallyExpanded: Boolean = false
+    initiallyExpanded: Boolean = false,
+    topLevelKey: String? = null,
+    arrayTitleContent : @Composable (key : String, isExpanded: Boolean) -> Unit,
+    objectTitleContent : @Composable (key : String, isExpanded: Boolean) -> Unit,
+    keyContent: @Composable (key: String, style: JsonViewerStyle) -> Unit,
+    valueContent: @Composable (value: JsonPrimitive, style: JsonViewerStyle) -> Unit
 ) {
     CompositionLocalProvider(LocalJsonIndentLevel provides 0) {
         Box(modifier = modifier) {
             JsonViewer(
                 jsonElement = jsonElement,
                 style = style,
-                initiallyExpanded = initiallyExpanded
+                initiallyExpanded = initiallyExpanded,
+                key = topLevelKey,
+                arrayTitleContent = arrayTitleContent,
+                objectTitleContent = objectTitleContent,
+                keyContent = keyContent,
+                valueContent = valueContent
             )
         }
     }
@@ -80,7 +97,11 @@ internal fun JsonViewer(
     jsonElement: JsonElement,
     style: JsonViewerStyle,
     initiallyExpanded: Boolean,
-    key: String? = null
+    key: String? = null,
+    arrayTitleContent : @Composable (key : String, isExpanded: Boolean) -> Unit,
+    objectTitleContent : @Composable (key : String, isExpanded: Boolean) -> Unit,
+    keyContent: @Composable (key: String, style: JsonViewerStyle) -> Unit,
+    valueContent: @Composable (value: JsonPrimitive, style: JsonViewerStyle) -> Unit
 ) {
     when (jsonElement) {
         is JsonObject -> {
@@ -88,7 +109,11 @@ internal fun JsonViewer(
                 key = key,
                 jsonObject = jsonElement,
                 style = style,
-                initiallyExpanded = initiallyExpanded
+                initiallyExpanded = initiallyExpanded,
+                arrayTitleContent = arrayTitleContent,
+                objectTitleContent = objectTitleContent,
+                keyContent = keyContent,
+                valueContent = valueContent
             )
         }
 
@@ -97,7 +122,11 @@ internal fun JsonViewer(
                 key = key,
                 jsonArray = jsonElement,
                 style = style,
-                initiallyExpanded = initiallyExpanded
+                initiallyExpanded = initiallyExpanded,
+                arrayTitleContent = arrayTitleContent,
+                objectTitleContent = objectTitleContent,
+                keyContent = keyContent,
+                valueContent = valueContent
             )
         }
 
@@ -105,7 +134,9 @@ internal fun JsonViewer(
             JsonPrimitiveView(
                 key = key,
                 jsonPrimitive = jsonElement,
-                style = style
+                style = style,
+                keyContent = keyContent,
+                valueContent = valueContent
             )
         }
     }

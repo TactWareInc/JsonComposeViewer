@@ -75,7 +75,7 @@ kotlin {
 }
 
 android {
-    namespace = "net.tactware.qrg"
+    namespace = "net.tactware.jsoncomposeviewer"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
@@ -109,14 +109,14 @@ mavenPublishing {
     signAllPublications()
 
     // Configure project coordinates
-    coordinates(rootProject.group as String, "core", rootProject.version as String)
+    coordinates("net.tactware.jsoncomposeviewer", "core", rootProject.version as String)
 
     // Configure POM metadata
     pom {
-        name.set("KWire")
-        description.set("RPC library alternative to gRPC, optimized for Kotlin Multiplatform")
-        inceptionYear.set("2024")
-        url.set("https://github.com/TactWareInc/KWire")
+        name.set("JsonComposeViewer")
+        description.set("Composable JSON viewer for Kotlin Multiplatform using Compose Multiplatform.")
+        inceptionYear.set("2025")
+        url.set("https://github.com/TactWareInc/JsonComposeViewer")
 
         licenses {
             license {
@@ -135,9 +135,9 @@ mavenPublishing {
         }
 
         scm {
-            url.set("https://github.com/TactWareInc/KWire")
-            connection.set("scm:git:git://github.com/TactWareInc/KWire.git")
-            developerConnection.set("scm:git:ssh://git@github.com/TactWareInc/KWire.git")
+            url.set("https://github.com/TactWareInc/JsonComposeViewer")
+            connection.set("scm:git:git://github.com/TactWareInc/JsonComposeViewer.git")
+            developerConnection.set("scm:git:ssh://git@github.com/TactWareInc/JsonComposeViewer.git")
         }
     }
 }

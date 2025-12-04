@@ -1,13 +1,12 @@
 package net.tactware.jsoncomposeviewer.core
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -22,41 +21,51 @@ import kotlinx.serialization.json.JsonPrimitive
 internal fun JsonPrimitiveView(
     key: String?,
     jsonPrimitive: JsonPrimitive,
-    style: JsonViewerStyle
+    style: JsonViewerStyle,
+    keyContent: @Composable (key: String, style: JsonViewerStyle) -> Unit,
+    valueContent: @Composable (value: JsonPrimitive, style: JsonViewerStyle) -> Unit
 ) {
     val level = LocalJsonIndentLevel.current
-    Row(
-        modifier = Modifier
-            .padding(start = (style.indentation * level))
-            .padding(vertical = style.spacing)
-    ) {
-        Text(
-            text = buildAnnotatedString {
-                // Display key if present
+
+    val baseModifier = Modifier
+        .padding(start = (style.indentation * level))
+        .padding(vertical = style.spacing)
+
+    when (style.labelPlacement) {
+        JsonFieldLabelPlacement.START -> {
+            Row(modifier = baseModifier) {
                 if (key != null) {
-                    withStyle(SpanStyle(color = style.keyColor)) {
-                        append(key)
-                    }
-                    append(": ")
+                    keyContent(key, style)
                 }
+                valueContent(jsonPrimitive, style)
+            }
+        }
 
-                // Display value with appropriate color
-                val valueColor = when {
-                    jsonPrimitive.isString -> style.stringColor
-                    jsonPrimitive.content == "null" -> style.nullColor
-                    jsonPrimitive.content == "true" || jsonPrimitive.content == "false" -> style.booleanColor
-                    else -> style.numberColor
+        JsonFieldLabelPlacement.ABOVE -> {
+            Column(modifier = baseModifier) {
+                if (key != null) {
+                    keyContent(key, style)
                 }
+                valueContent(jsonPrimitive, style)
+            }
+        }
 
-                withStyle(SpanStyle(color = valueColor)) {
-                    if (jsonPrimitive.isString) {
-                        append("\"${jsonPrimitive.content}\"")
-                    } else {
-                        append(jsonPrimitive.content)
-                    }
+        JsonFieldLabelPlacement.BELOW -> {
+            Column(modifier = baseModifier) {
+                valueContent(jsonPrimitive, style)
+
+                HorizontalDivider(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 2.dp, bottom = 2.dp),
+                    color = style.borderColor.copy(alpha = 0.5f),
+                    thickness = 1.dp
+                )
+
+                if (key != null) {
+                    keyContent(key, style)
                 }
-            },
-            fontSize = style.fontSize
-        )
+            }
+        }
     }
 }
